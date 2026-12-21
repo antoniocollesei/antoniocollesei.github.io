@@ -1,1107 +1,270 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MatchPlayer — Global Football Player Similarity</title>
-  <script src="vendor/plotly.min.js"></script>
-<script src="local-backend.js"></script>></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #070b12;
-      --surface: #0e1522;
-      --surface-2: #141e30;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --emerald: #10b981;
-      --cyan: #38bdf8;
-      --gold: #f59e0b;
-      --rose: #fb7185;
-      --violet: #a78bfa;
-    }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background:
-        radial-gradient(900px 500px at 10% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
-        radial-gradient(800px 500px at 95% 0%, rgba(56, 189, 248, 0.12), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-    }
+  <!-- Head -->
+  <head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">    <!-- Metadata, OpenGraph and Schema.org -->
+    
+    <!-- Website verification -->
+    <meta name="google-site-verification" content="">
+<!-- Avoid warning on Google Chrome
+        Error with Permissions-Policy header: Origin trial controlled feature not enabled: 'interest-cohort'.
+        see https://stackoverflow.com/a/75119417
+    -->
+    <meta http-equiv="Permissions-Policy" content="interest-cohort=()">
 
-    .container {
-      max-width: 1460px;
-      margin: 0 auto;
-      padding: 20px 24px 48px;
-    }
+    <!-- Standard metadata -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Match Player | Antonio  Collesei</title>
+    <meta name="author" content="Antonio  Collesei">
+    <meta name="description" content="A real-time football similarity project that allows users to find similar players based on their statistics and attributes.">
+    <meta name="keywords" content="bioinformatics, data-science, phd, portfolio-website">
 
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    <!-- Bootstrap & MDB -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha256-DF7Zhf293AJxJNTmh5zhoYYIMs2oXitRfBjY+9L//AY=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/css/mdb.min.css" integrity="sha256-jpjYvU3G3N6nrrBwXJoVEYI/0zw8htfFnhT9ljN3JJw=" crossorigin="anonymous">
 
-    .logo-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--emerald), var(--cyan));
-      display: grid;
-      place-items: center;
-      font-family: 'Space Grotesk', sans-serif;
-      font-weight: 700;
-      color: #03110c;
-      font-size: 18px;
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
-    }
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css" integrity="sha256-mUZM63G8m73Mcidfrv5E+Y61y7a12O5mW4ezU3bxqW4=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.1/css/academicons.min.css" integrity="sha256-i1+4qU2G2860dGGIOJscdC30s9beBXjFfzjWLjBRsBg=" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons">
 
-    h1 {
-      margin: 0;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 22px;
-      letter-spacing: -0.02em;
-    }
+    <!-- Code Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jwarby/jekyll-pygments-themes@master/github.css" media="" id="highlight_theme_light">
 
-    .subtitle {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    <!-- Styles -->
+    
+    <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%85%B0&lt;/text&gt;&lt;/svg&gt;">
+    
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="canonical" href="https://antoniocollesei.github.io/football/">
+    
+    <!-- Dark Mode -->
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jwarby/jekyll-pygments-themes@master/native.css" media="none" id="highlight_theme_dark">
 
-    .meta-pills {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      font-family: 'JetBrains Mono', monospace;
-    }
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/dark_mode.js"></script>
+    
 
-    .pill {
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .pill strong { color: var(--emerald); }
+  </head>
 
-    /* Search + Control Panel */
-    .panel {
-      background: rgba(14, 21, 34, 0.88);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-    }
+  <!-- Body -->
+  <body class="fixed-top-nav ">
 
-    .search-row {
-      display: grid;
-      grid-template-columns: minmax(280px, 1.4fr) repeat(4, minmax(130px, 1fr));
-      gap: 14px;
-      align-items: end;
-    }
-
-    @media (max-width: 1100px) {
-      .search-row { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 640px) {
-      .search-row { grid-template-columns: 1fr; }
-    }
-
-    .field { position: relative; }
-    .field label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .field label span.val {
-      color: var(--cyan);
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      padding: 10px 14px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-    input[type="text"]:focus { border-color: var(--emerald); }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--emerald);
-      cursor: pointer;
-    }
-
-    .dropdown {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      background: #0b1220;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      max-height: 320px;
-      overflow-y: auto;
-      z-index: 50;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
-      display: none;
-    }
-    .dropdown.open { display: block; }
-    .dd-item {
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-      font-size: 13px;
-    }
-    .dd-item:hover, .dd-item.active { background: rgba(16, 185, 129, 0.14); }
-    .dd-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .dd-badge {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      padding: 3px 7px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      color: var(--cyan);
-    }
-
-    .seg-control {
-      display: flex;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 3px;
-    }
-    .seg-btn {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 7px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .seg-btn.active {
-      background: rgba(16, 185, 129, 0.2);
-      color: var(--emerald);
-    }
-
-    .presets-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
-    }
-    .presets-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-right: 4px;
-    }
-    .chip {
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .chip:hover { border-color: var(--cyan); color: var(--cyan); }
-    .chip.active {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: var(--emerald);
-      color: var(--emerald);
-    }
-
-    .league-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-      align-items: center;
-    }
-    .league-chip {
-      padding: 4px 9px;
-      border-radius: 7px;
-      font-size: 11px;
-      background: rgba(20, 30, 48, 0.7);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .league-chip.selected {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.5);
-      color: var(--text);
-    }
-
-    /* Hero Cards */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } }
-
-    .player-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      position: relative;
-      overflow: hidden;
-    }
-    .player-card.target { border-top: 3px solid var(--gold); }
-    .player-card.compare { border-top: 3px solid var(--emerald); }
-
-    .card-tag {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .target .card-tag { color: var(--gold); }
-    .compare .card-tag { color: var(--emerald); }
-
-    .player-name {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 24px;
-      font-weight: 700;
-      margin: 0;
-    }
-    .player-meta {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .stat-strip {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      margin-top: 14px;
-    }
-    @media (max-width: 640px) { .stat-strip { grid-template-columns: repeat(3, 1fr); } }
-    .stat-box {
-      background: var(--surface-2);
-      border-radius: 10px;
-      padding: 8px 10px;
-      border: 1px solid rgba(148, 163, 184, 0.08);
-    }
-    .stat-box .k { font-size: 10px; color: var(--muted); text-transform: uppercase; }
-    .stat-box .v {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 15px;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    /* Plots */
-    .plots-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 1100px) { .plots-grid { grid-template-columns: 1fr; } }
-
-    .chart-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px;
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
-    }
-    .chart-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .chart-hint { font-size: 12px; color: var(--muted); }
-    .plot-box { width: 100%; height: 470px; }
-
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 18px;
-    }
-    @media (max-width: 1100px) { .bottom-grid { grid-template-columns: 1fr; } }
-
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th {
-      text-align: left;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    td {
-      padding: 10px 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-      white-space: nowrap;
-    }
-    tbody tr { cursor: pointer; transition: background 0.12s; }
-    tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
-    tbody tr.selected-row { background: rgba(16, 185, 129, 0.14); }
-
-    .sim-bar-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 600;
-    }
-    .sim-bar {
-      width: 72px;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.16);
-      overflow: hidden;
-    }
-    .sim-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--cyan), var(--emerald));
-    }
-
-    .pivot-btn {
-      background: rgba(245, 158, 11, 0.14);
-      color: var(--gold);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .pivot-btn:hover { background: rgba(245, 158, 11, 0.28); }
-
-    .error-banner {
-      background: rgba(251, 113, 133, 0.14);
-      border: 1px solid rgba(251, 113, 133, 0.4);
-      color: #fecdd3;
-      padding: 12px 16px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      display: none;
-      font-size: 13px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
+    <!-- Header -->
     <header>
-      <div class="brand">
-        <div class="logo-badge">MP</div>
-        <div>
-          <h1>MatchPlayer &mdash; Player Similarity Explorer</h1>
-          <div class="subtitle">Standardized Per-90 Match Intelligence &amp; Physical Biometrics across 16 Global Leagues</div>
+
+      <!-- Nav Bar -->
+      <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top">
+        <div class="container">
+          <a class="navbar-brand title font-weight-lighter" href="/"><span class="font-weight-bold">Antonio </span>Collesei</a>
+          <!-- Navbar Toggle -->
+          <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar top-bar"></span>
+            <span class="icon-bar middle-bar"></span>
+            <span class="icon-bar bottom-bar"></span>
+          </button>
+
+          <div class="collapse navbar-collapse text-right" id="navbarNav">
+            <ul class="navbar-nav ml-auto flex-nowrap">
+
+              <!-- About -->
+              <li class="nav-item ">
+                <a class="nav-link" href="/">about</a>
+              </li>
+              
+              <!-- Blog 
+              <li class="nav-item ">
+                <a class="nav-link" href="/blog/">blog</a>
+              </li> -->
+
+              <!-- Other pages -->
+              <li class="nav-item ">
+                <a class="nav-link" href="/publications/">publications</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/projects/">projects</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/repositories/">repositories</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/cv/">cv</a>
+              </li>
+
+              <!-- Toogle theme mode -->
+              <li class="toggle-container">
+                <button id="light-toggle" title="Change theme">
+                  <i class="fas fa-moon"></i>
+                  <i class="fas fa-sun"></i>
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
-      </div>
-      <div class="meta-pills">
-        <div class="pill">Players: <strong id="metaPlayers">-</strong></div>
-        <div class="pill">Leagues: <strong id="metaLeagues">-</strong></div>
-        <div class="pill">Active Pool: <strong id="metaPool">-</strong></div>
-      </div>
+      </nav>
+
+      <!-- Scrolling Progress Bar -->
+      <progress id="progress" value="0">
+        <div class="progress-container">
+          <span class="progress-bar"></span>
+        </div>
+      </progress>
     </header>
 
-    <div class="panel">
-      <div class="search-row">
-        <div class="field">
-          <label>Select Target Player</label>
-          <input type="text" id="playerSearch" placeholder="Search player (e.g. Saka, Yamal, Haaland, Messi)..." autocomplete="off" />
-          <div class="dropdown" id="searchDropdown"></div>
+
+    <!-- Content -->
+    <div class="container mt-5">
+      <!-- page.html -->
+        <div class="post">
+
+          <header class="post-header">
+            <h1 class="post-title">Match Player</h1>
+            <p class="post-description">A real-time football similarity project that allows users to find similar players based on their statistics and attributes.</p>
+          </header>
+
+          <article>
+            
+
+          </article>
+
         </div>
 
-        <div class="field">
-          <label>Min Minutes <span class="val" id="minMinsVal">450</span></label>
-          <input type="range" id="minMinutes" min="0" max="1500" step="50" value="450" />
-        </div>
-
-        <div class="field">
-          <label>Physical Weight <span class="val" id="physWeightVal">1.0x</span></label>
-          <input type="range" id="physWeight" min="0" max="2.5" step="0.1" value="1.0" />
-        </div>
-
-        <div class="field">
-          <label>Top Matches <span class="val" id="topNVal">12</span></label>
-          <input type="range" id="topN" min="5" max="25" step="1" value="12" />
-        </div>
-
-        <div class="field">
-          <label>Position &amp; Metric</label>
-          <div style="display:flex; gap:6px;">
-            <div class="seg-control" style="flex:1;">
-              <button class="seg-btn active" id="posSameBtn" onclick="setSamePos(true)">Same Pos</button>
-              <button class="seg-btn" id="posAllBtn" onclick="setSamePos(false)">All Pos</button>
-            </div>
-            <div class="seg-control" style="flex:1;">
-              <button class="seg-btn active" id="metricCosBtn" onclick="setMetric('cosine')">Cosine</button>
-              <button class="seg-btn" id="metricEucBtn" onclick="setMetric('euclidean')">Euclid</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="presets-bar">
-        <span class="presets-label">Quick Scout:</span>
-        <button class="chip" onclick="quickScout('Bukayo Saka')">Bukayo Saka</button>
-        <button class="chip" onclick="quickScout('Erling Haaland')">Erling Haaland</button>
-        <button class="chip" onclick="quickScout('Lamine Yamal')">Lamine Yamal</button>
-        <button class="chip" onclick="quickScout('Pedri')">Pedri</button>
-        <button class="chip" onclick="quickScout('Lionel Messi')">Lionel Messi</button>
-        <button class="chip" onclick="quickScout('Virgil van Dijk')">Virgil van Dijk</button>
-        <button class="chip" onclick="quickScout('Vitinha')">Vitinha</button>
-        <button class="chip" onclick="quickScout('Estevao')">Estêvão</button>
-      </div>
-
-      <div class="league-bar" id="leagueBar"></div>
     </div>
 
-    <div class="error-banner" id="errorBanner"></div>
-
-    <div class="hero-grid">
-      <div class="player-card target" id="targetCard"></div>
-      <div class="player-card compare" id="compareCard"></div>
-    </div>
-
-    <div class="plots-grid">
-      <div class="chart-card">
-        <div class="chart-header">
-          <div class="chart-title">2D Tactical &amp; Physical Style Galaxy (PCA)</div>
-          <div class="chart-hint" id="pcaHint">Click any dot to compare &bull; Hover for details</div>
-        </div>
-        <div class="plot-box" id="galaxyPlot"></div>
+    <!-- Footer -->    
+    <footer class="fixed-bottom">
+      <div class="container mt-0">
+        © Copyright 2026 Antonio  Collesei. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>.
+Last updated: December 21, 2026.
       </div>
+    </footer>
 
-      <div class="chart-card">
-        <div class="chart-header">
-          <div class="chart-title">Percentile Profile Radar</div>
-          <div class="chart-hint">0&ndash;100th percentile inside filtered pool</div>
-        </div>
-        <div class="plot-box" id="radarPlot"></div>
-      </div>
-    </div>
+    <!-- JavaScripts -->
+    <!-- jQuery -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 
-    <div class="bottom-grid">
-      <div class="chart-card">
-        <div class="chart-header">
-          <div class="chart-title">Most Similar Players</div>
-          <div class="chart-hint">Click a row to compare on Radar &amp; Delta &bull; Click &ldquo;Scout&rdquo; to pivot</div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Player</th>
-                <th>Club</th>
-                <th>League</th>
-                <th>Pos</th>
-                <th>Mins</th>
-                <th>Age</th>
-                <th>MV</th>
-                <th>Ht / Wt</th>
-                <th>Similarity</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="matchesBody"></tbody>
-          </table>
-        </div>
-      </div>
+    <!-- Bootsrap & MDB scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js" integrity="sha256-fgLAgv7fyCGopR/gBNq2iW3ZKIdqIcyshnUULC4vex8=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/js/mdb.min.js" integrity="sha256-NdbiivsvWt7VYCt6hYNT3h/th9vSTL4EDWeGs5SN3DA=" crossorigin="anonymous"></script>
 
-      <div class="chart-card">
-        <div class="chart-header">
-          <div class="chart-title">Percentile Delta (Match &minus; Target)</div>
-          <div class="chart-hint" id="deltaHint">Feature-by-feature comparison</div>
-        </div>
-        <div class="plot-box" id="deltaPlot" style="height: 440px;"></div>
-      </div>
-    </div>
-  </div>
+    <!-- Masonry & imagesLoaded -->
+  <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@4/imagesloaded.pkgd.min.js"></script>
+  <script defer src="/assets/js/masonry.js" type="text/javascript"></script>
+    
+  <!-- Medium Zoom JS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.0.8/dist/medium-zoom.min.js" integrity="sha256-7PhEpEWEW0XXQ0k6kQrPKwuoIomz8R8IYyuU1Qew4P8=" crossorigin="anonymous"></script>
+  <script defer src="/assets/js/zoom.js"></script><!-- Load Common JS -->
+  <script defer src="/assets/js/common.js"></script>
+  <script defer src="/assets/js/copy_code.js" type="text/javascript"></script>
 
-  <script>
-    const BIG5 = new Set(["ENG-Premier League", "ESP-La Liga", "GER-Bundesliga", "ITA-Serie A", "FRA-Ligue 1"]);
-    const OTHER_EU = new Set(["POR-Primeira Liga", "BEL-Pro League", "NED-Eredivisie", "AUT-Bundesliga", "SUI-Super League"]);
-    const AMERICAS = new Set(["USA-MLS", "BRA-Serie A", "ARG-Liga Profesional", "COL-Primera A"]);
-    const ASIA = new Set(["JPN-J1 League", "KOR-K League 1"]);
+    
+  <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script>
+  <script async src="https://badge.dimensions.ai/badge.js"></script>
 
-    const state = {
-      targetId: null,
-      targetQuery: "Bukayo Saka",
-      samePosition: true,
-      metric: "cosine",
-      minMinutes: 450,
-      physicalWeight: 1.0,
-      topN: 12,
-      selectedLeagues: new Set(), // empty = all leagues
-      allLeagues: [],
-      data: null,
-      compareIdx: 0,
-      searchTimer: null,
+    <!-- MathJax -->
+  <script type="text/javascript">
+    window.MathJax = {
+      tex: {
+        tags: 'ams'
+      }
     };
-
-    function fmt(v, dec = 2) {
-      if (v === null || v === undefined || Number.isNaN(v)) return "—";
-      return Number(v).toFixed(dec);
-    }
-
-    function fmtMV(v) {
-      if (v === null || v === undefined || Number.isNaN(v) || Number(v) <= 0) return "—";
-      const n = Number(v);
-      if (n >= 1e9) return `€${(n / 1e9).toFixed(2)}bn`;
-      if (n >= 1e6) return `€${(n / 1e6).toFixed(1)}m`;
-      if (n >= 1e3) return `€${Math.round(n / 1e3)}k`;
-      return `€${n}`;
-    }
-
-    function showError(msg) {
-      const el = document.getElementById("errorBanner");
-      if (!msg) {
-        el.style.display = "none";
-        el.textContent = "";
-      } else {
-        el.style.display = "block";
-        el.textContent = msg;
-      }
-    }
-
-    async function loadMeta() {
-      const res = await fetch("/api/meta");
-      const meta = await res.json();
-      document.getElementById("metaPlayers").textContent = meta.total_players.toLocaleString();
-      document.getElementById("metaLeagues").textContent = meta.leagues.length;
-      state.allLeagues = meta.leagues;
-      renderLeagueBar();
-    }
-
-    function renderLeagueBar() {
-      const bar = document.getElementById("leagueBar");
-      bar.innerHTML = "";
-      const addGroupBtn = (label, filterSet) => {
-        const btn = document.createElement("button");
-        btn.className = "chip" + (filterSet === null && state.selectedLeagues.size === 0 ? " active" : "");
-        btn.textContent = label;
-        btn.onclick = () => {
-          state.selectedLeagues = filterSet ? new Set(filterSet) : new Set();
-          renderLeagueBar();
-          loadSimilar();
-        };
-        bar.appendChild(btn);
-      };
-      addGroupBtn("All 16 Leagues", null);
-      addGroupBtn("Big 5 Europe", BIG5);
-      addGroupBtn("Other Europe", OTHER_EU);
-      addGroupBtn("Americas", AMERICAS);
-      addGroupBtn("Asia", ASIA);
-
-      state.allLeagues.forEach(lg => {
-        const btn = document.createElement("button");
-        const active = state.selectedLeagues.size === 0 || state.selectedLeagues.has(lg.name);
-        btn.className = "league-chip" + (state.selectedLeagues.has(lg.name) ? " selected" : "");
-        btn.style.opacity = active ? "1" : "0.55";
-        btn.textContent = `${lg.name} (${lg.count})`;
-        btn.onclick = () => {
-          if (state.selectedLeagues.has(lg.name)) {
-            state.selectedLeagues.delete(lg.name);
-          } else {
-            state.selectedLeagues.add(lg.name);
-          }
-          renderLeagueBar();
-          loadSimilar();
-        };
-        bar.appendChild(btn);
-      });
-    }
-
-    function setSamePos(val) {
-      state.samePosition = val;
-      document.getElementById("posSameBtn").classList.toggle("active", val);
-      document.getElementById("posAllBtn").classList.toggle("active", !val);
-      loadSimilar();
-    }
-
-    function setMetric(m) {
-      state.metric = m;
-      document.getElementById("metricCosBtn").classList.toggle("active", m === "cosine");
-      document.getElementById("metricEucBtn").classList.toggle("active", m === "euclidean");
-      loadSimilar();
-    }
-
-    function quickScout(name) {
-      state.targetId = null;
-      state.targetQuery = name;
-      document.getElementById("playerSearch").value = name;
-      loadSimilar();
-    }
-
-    async function searchPlayers(q) {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=18`);
-      const payload = await res.json();
-      const dd = document.getElementById("searchDropdown");
-      dd.innerHTML = "";
-      if (!payload.players || payload.players.length === 0) {
-        dd.classList.remove("open");
-        return;
-      }
-      payload.players.forEach(p => {
-        const div = document.createElement("div");
-        div.className = "dd-item";
-        div.innerHTML = `
-          <div>
-            <strong>${p.player}</strong>
-            <div class="dd-sub">${p.team || "?"} &bull; ${p.standard_league || "?"} &bull; ${Math.round(p.minutes_played || 0)} mins</div>
-          </div>
-          <span class="dd-badge">${p.position || "?"}</span>
-        `;
-        div.onclick = () => {
-          state.targetId = p.player_id;
-          state.targetQuery = p.player;
-          document.getElementById("playerSearch").value = p.player;
-          dd.classList.remove("open");
-          loadSimilar();
-        };
-        dd.appendChild(div);
-      });
-      dd.classList.add("open");
-    }
-
-    async function loadSimilar() {
-      showError(null);
-      const qs = new URLSearchParams({
-        top_n: state.topN,
-        min_minutes: state.minMinutes,
-        same_position: state.samePosition,
-        metric: state.metric,
-        physical_weight: state.physicalWeight,
-      });
-      if (state.targetId !== null) qs.set("player_id", state.targetId);
-      else qs.set("q", state.targetQuery);
-      if (state.selectedLeagues.size > 0) {
-        qs.set("leagues", Array.from(state.selectedLeagues).join(","));
-      }
-
-      const res = await fetch(`/api/similar?${qs.toString()}`);
-      const payload = await res.json();
-      if (!res.ok) {
-        showError(payload.error || "Unable to compute player similarity.");
-        return;
-      }
-      state.data = payload;
-      state.compareIdx = 0;
-      state.targetId = payload.target.player_id;
-      document.getElementById("playerSearch").value = payload.target.player;
-      document.getElementById("metaPool").textContent = payload.pool_size.toLocaleString();
-      renderAll();
-    }
-
-    function renderPlayerCard(elId, p, isTarget) {
-      const el = document.getElementById(elId);
-      const badge = isTarget
-        ? `<span>TARGET PLAYER</span><span>${p.position_name || p.position || "?"}</span>`
-        : `<span>RANK #${p.rank} MATCH</span><span>${fmt(p.similarity_pct, 2)}% SIMILARITY</span>`;
-      const ht = p.height ? `${fmt(p.height, 0)} cm` : "—";
-      const wt = p.weight ? `${fmt(p.weight, 0)} kg` : "—";
-      el.innerHTML = `
-        <div class="card-tag">${badge}</div>
-        <h2 class="player-name">${p.player}</h2>
-        <div class="player-meta">${p.team || "?"} &bull; ${p.standard_league || "?"} &bull; Season ${p.season || "—"}</div>
-        <div class="stat-strip">
-          <div class="stat-box"><div class="k">Minutes</div><div class="v">${Math.round(p.minutes_played || 0)}</div></div>
-          <div class="stat-box"><div class="k">Goals/90</div><div class="v">${fmt(p.goals_p90, 2)}</div></div>
-          <div class="stat-box"><div class="k">Assists/90</div><div class="v">${fmt(p.assists_p90, 2)}</div></div>
-          <div class="stat-box"><div class="k">Height</div><div class="v">${ht}</div></div>
-          <div class="stat-box"><div class="k">Weight</div><div class="v">${wt}</div></div>
-          <div class="stat-box"><div class="k">Age</div><div class="v">${p.age ?? "—"}</div></div>
-          <div class="stat-box"><div class="k">Market Value</div><div class="v">${fmtMV(p.market_value_eur)}</div></div>
-        </div>
-      `;
-    }
-
-    function renderTable() {
-      const tbody = document.getElementById("matchesBody");
-      tbody.innerHTML = "";
-      const { matches } = state.data;
-      matches.forEach((m, idx) => {
-        const tr = document.createElement("tr");
-        if (idx === state.compareIdx) tr.className = "selected-row";
-        const htWt = `${m.height ? Math.round(m.height) : "—"} / ${m.weight ? Math.round(m.weight) : "—"}`;
-        tr.innerHTML = `
-          <td style="font-family:'JetBrains Mono',monospace; color:var(--muted);">${m.rank}</td>
-          <td><strong>${m.player}</strong></td>
-          <td>${m.team || "?"}</td>
-          <td style="color:var(--muted);">${m.standard_league || "?"}</td>
-          <td><span class="dd-badge">${m.position || "?"}</span></td>
-          <td style="font-family:'JetBrains Mono',monospace;">${Math.round(m.minutes_played || 0)}</td>
-          <td style="font-family:'JetBrains Mono',monospace;">${m.age ?? "—"}</td>
-          <td style="font-family:'JetBrains Mono',monospace;">${fmtMV(m.market_value_eur)}</td>
-          <td style="font-family:'JetBrains Mono',monospace; color:var(--muted);">${htWt}</td>
-          <td>
-            <div class="sim-bar-wrap">
-              <div class="sim-bar"><div class="sim-bar-fill" style="width:${Math.max(0, Math.min(100, m.similarity_pct))}%"></div></div>
-              <span>${fmt(m.similarity_pct, 1)}%</span>
-            </div>
-          </td>
-          <td><button class="pivot-btn">Scout &rarr;</button></td>
-        `;
-        tr.onclick = (e) => {
-          if (e.target.classList.contains("pivot-btn")) {
-            state.targetId = m.player_id;
-            state.targetQuery = m.player;
-            loadSimilar();
-            return;
-          }
-          state.compareIdx = idx;
-          renderComparison();
-        };
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderGalaxy() {
-      const { target, matches, galaxy, pca_variance } = state.data;
-      const compare = matches[state.compareIdx];
-      document.getElementById("pcaHint").textContent =
-        `PC1 (${pca_variance[0]}% var) vs PC2 (${pca_variance[1]}% var) • Click any dot to compare/scout`;
-
-      const posColors = { F: "#64748b", M: "#475569", D: "#334155", G: "#1e293b" };
-      const bgPts = galaxy.filter(g => !g.is_target && !g.is_top);
-      const topPts = galaxy.filter(g => g.is_top);
-
-      const traces = [];
-
-      // Connector lines from target to top matches
-      const lineX = [];
-      const lineY = [];
-      topPts.forEach(p => {
-        lineX.push(target.pca_x, p.x, null);
-        lineY.push(target.pca_y, p.y, null);
-      });
-      traces.push({
-        x: lineX,
-        y: lineY,
-        mode: "lines",
-        type: "scatter",
-        hoverinfo: "skip",
-        showlegend: false,
-        line: { color: "rgba(16, 185, 129, 0.28)", width: 1.5, dash: "dot" },
-      });
-
-      // Background pool
-      traces.push({
-        x: bgPts.map(p => p.x),
-        y: bgPts.map(p => p.y),
-        text: bgPts.map(p => `<b>${p.player}</b><br>${p.team} (${p.league})<br>Pos: ${p.position} | ${Math.round(p.minutes_played || 0)} mins<br>Similarity: ${p.similarity_pct}%`),
-        customdata: bgPts.map(p => p.player_id),
-        mode: "markers",
-        type: "scatter",
-        name: "Comparison Pool",
-        hoverinfo: "text",
-        marker: {
-          size: 6,
-          color: bgPts.map(p => posColors[p.position] || "#475569"),
-          opacity: 0.48,
-        },
-      });
-
-      // Top N similar players
-      traces.push({
-        x: topPts.map(p => p.x),
-        y: topPts.map(p => p.y),
-        text: topPts.map(p => `<b>${p.player}</b><br>${p.team} (${p.league})<br>Pos: ${p.position} | ${Math.round(p.minutes_played || 0)} mins<br><b>Similarity: ${p.similarity_pct}%</b>`),
-        customdata: topPts.map(p => p.player_id),
-        mode: "markers+text",
-        textposition: "top center",
-        textfont: { size: 10, color: "#cbd5e1" },
-        type: "scatter",
-        name: "Top Similar",
-        hoverinfo: "text",
-        marker: {
-          size: topPts.map(p => compare && p.player_id === compare.player_id ? 16 : 11),
-          color: topPts.map(p => p.similarity_pct),
-          colorscale: [[0, "#38bdf8"], [1, "#10b981"]],
-          line: {
-            color: topPts.map(p => compare && p.player_id === compare.player_id ? "#ffffff" : "#070b12"),
-            width: topPts.map(p => compare && p.player_id === compare.player_id ? 2.5 : 1),
-          },
-        },
-      });
-
-      // Target player star
-      traces.push({
-        x: [target.pca_x],
-        y: [target.pca_y],
-        text: [`<b>${target.player} (TARGET)</b><br>${target.team} (${target.standard_league})`],
-        mode: "markers+text",
-        textposition: "bottom center",
-        textfont: { size: 12, color: "#fbbf24" },
-        type: "scatter",
-        name: target.player,
-        hoverinfo: "text",
-        marker: {
-          symbol: "star",
-          size: 19,
-          color: "#f59e0b",
-          line: { color: "#fffbeb", width: 1.5 },
-        },
-      });
-
-      const layout = {
-        paper_bgcolor: "rgba(0,0,0,0)",
-        plot_bgcolor: "rgba(10, 15, 26, 0.7)",
-        margin: { t: 14, r: 16, b: 42, l: 46 },
-        font: { color: "#cbd5e1", family: "Inter, sans-serif", size: 11 },
-        xaxis: {
-          title: `PC1 (${pca_variance[0]}% variance)`,
-          gridcolor: "rgba(148,163,184,0.08)",
-          zerolinecolor: "rgba(148,163,184,0.16)",
-        },
-        yaxis: {
-          title: `PC2 (${pca_variance[1]}% variance)`,
-          gridcolor: "rgba(148,163,184,0.08)",
-          zerolinecolor: "rgba(148,163,184,0.16)",
-        },
-        legend: { orientation: "h", y: 1.08, x: 0 },
-        hovermode: "closest",
-      };
-
-      Plotly.newPlot("galaxyPlot", traces, layout, { responsive: true, displaylogo: false });
-
-      document.getElementById("galaxyPlot").on("plotly_click", ev => {
-        const pt = ev.points[0];
-        const pid = pt.customdata;
-        if (!pid) return;
-        const mIdx = matches.findIndex(m => m.player_id === pid);
-        if (mIdx >= 0) {
-          state.compareIdx = mIdx;
-          renderComparison();
-        } else {
-          state.targetId = pid;
-          loadSimilar();
-        }
-      });
-    }
-
-    function renderRadar() {
-      const { target, matches, radar_axes, feature_labels } = state.data;
-      const compare = matches[state.compareIdx];
-      const labels = radar_axes.map(ax => feature_labels[ax] || ax);
-      const closedLabels = [...labels, labels[0]];
-
-      const buildTrace = (p, name, color, fill) => {
-        const vals = radar_axes.map(ax => p.percentiles[ax] ?? 0);
-        const rawHover = radar_axes.map(ax => {
-          const rv = p.raw_features[ax];
-          const pct = p.percentiles[ax];
-          return `<b>${p.player}</b><br>${feature_labels[ax] || ax}: <b>${rv ?? "—"}</b><br>Pool Percentile: <b>${pct ?? "—"}%</b>`;
-        });
-        return {
-          type: "scatterpolar",
-          r: [...vals, vals[0]],
-          theta: closedLabels,
-          text: [...rawHover, rawHover[0]],
-          hoverinfo: "text",
-          fill: "toself",
-          fillcolor: fill,
-          line: { color, width: 2.5 },
-          marker: { size: 5, color },
-          name,
-        };
-      };
-
-      const traces = [
-        buildTrace(target, target.player, "#f59e0b", "rgba(245, 158, 11, 0.16)"),
-      ];
-      if (compare) {
-        traces.push(
-          buildTrace(compare, `#${compare.rank} ${compare.player}`, "#10b981", "rgba(16, 185, 129, 0.20)")
-        );
-      }
-
-      const layout = {
-        paper_bgcolor: "rgba(0,0,0,0)",
-        plot_bgcolor: "rgba(0,0,0,0)",
-        margin: { t: 32, r: 54, b: 32, l: 54 },
-        font: { color: "#cbd5e1", family: "Inter, sans-serif", size: 11 },
-        polar: {
-          bgcolor: "rgba(10, 15, 26, 0.65)",
-          radialaxis: {
-            visible: true,
-            range: [0, 100],
-            tickvals: [25, 50, 75, 100],
-            gridcolor: "rgba(148,163,184,0.14)",
-            linecolor: "rgba(148,163,184,0.18)",
-            tickfont: { size: 9, color: "#64748b" },
-          },
-          angularaxis: {
-            gridcolor: "rgba(148,163,184,0.12)",
-            linecolor: "rgba(148,163,184,0.2)",
-          },
-        },
-        legend: { orientation: "h", y: -0.08, x: 0.5, xanchor: "center" },
-      };
-
-      Plotly.newPlot("radarPlot", traces, layout, { responsive: true, displaylogo: false });
-    }
-
-    function renderDelta() {
-      const { target, matches, feature_cols, feature_labels } = state.data;
-      const compare = matches[state.compareIdx];
-      if (!compare) return;
-      document.getElementById("deltaHint").textContent = `${compare.player} vs ${target.player}`;
-
-      const diffs = feature_cols.map(c => {
-        const tp = target.percentiles[c] ?? 50;
-        const cp = compare.percentiles[c] ?? 50;
-        return {
-          label: feature_labels[c] || c,
-          diff: Number((cp - tp).toFixed(1)),
-          tRaw: target.raw_features[c],
-          cRaw: compare.raw_features[c],
-        };
-      }).sort((a, b) => a.diff - b.diff);
-
-      const trace = {
-        type: "bar",
-        orientation: "h",
-        y: diffs.map(d => d.label),
-        x: diffs.map(d => d.diff),
-        text: diffs.map(d => `${d.diff > 0 ? "+" : ""}${d.diff} pct`),
-        hovertext: diffs.map(d => `<b>${d.label}</b><br>${compare.player}: ${d.cRaw ?? "—"}<br>${target.player}: ${d.tRaw ?? "—"}<br>Percentile diff: ${d.diff > 0 ? "+" : ""}${d.diff}`),
-        hoverinfo: "text",
-        marker: {
-          color: diffs.map(d => d.diff >= 0 ? "rgba(16, 185, 129, 0.85)" : "rgba(251, 113, 133, 0.85)"),
-        },
-      };
-
-      const layout = {
-        paper_bgcolor: "rgba(0,0,0,0)",
-        plot_bgcolor: "rgba(10, 15, 26, 0.55)",
-        margin: { t: 10, r: 24, b: 36, l: 145 },
-        font: { color: "#cbd5e1", family: "Inter, sans-serif", size: 11 },
-        xaxis: {
-          title: "Percentile Difference (Match - Target)",
-          range: [-100, 100],
-          gridcolor: "rgba(148,163,184,0.08)",
-          zerolinecolor: "rgba(245, 158, 11, 0.55)",
-          zerolinewidth: 1.5,
-        },
-        yaxis: { automargin: true, gridcolor: "rgba(148,163,184,0.05)" },
-      };
-
-      Plotly.newPlot("deltaPlot", [trace], layout, { responsive: true, displaylogo: false });
-    }
-
-    function renderComparison() {
-      const compare = state.data.matches[state.compareIdx];
-      if (compare) renderPlayerCard("compareCard", compare, false);
-      renderTable();
-      renderRadar();
-      renderGalaxy();
-      renderDelta();
-    }
-
-    function renderAll() {
-      renderPlayerCard("targetCard", state.data.target, true);
-      renderComparison();
-    }
-
-    // Wire up controls
-    const searchInput = document.getElementById("playerSearch");
-    searchInput.addEventListener("input", e => {
-      clearTimeout(state.searchTimer);
-      state.searchTimer = setTimeout(() => searchPlayers(e.target.value), 160);
-    });
-    searchInput.addEventListener("focus", e => searchPlayers(e.target.value));
-    document.addEventListener("click", e => {
-      if (!e.target.closest(".field")) {
-        document.getElementById("searchDropdown").classList.remove("open");
-      }
-    });
-
-    document.getElementById("minMinutes").addEventListener("input", e => {
-      state.minMinutes = Number(e.target.value);
-      document.getElementById("minMinsVal").textContent = state.minMinutes;
-    });
-    document.getElementById("minMinutes").addEventListener("change", loadSimilar);
-
-    document.getElementById("physWeight").addEventListener("input", e => {
-      state.physicalWeight = Number(e.target.value);
-      document.getElementById("physWeightVal").textContent = state.physicalWeight.toFixed(1) + "x";
-    });
-    document.getElementById("physWeight").addEventListener("change", loadSimilar);
-
-    document.getElementById("topN").addEventListener("input", e => {
-      state.topN = Number(e.target.value);
-      document.getElementById("topNVal").textContent = state.topN;
-    });
-    document.getElementById("topN").addEventListener("change", loadSimilar);
-
-    (async () => {
-      await loadMeta();
-      await loadSimilar();
-    })();
   </script>
-</body>
+  <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.0/es5/tex-mml-chtml.js"></script>
+  <script defer src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1L3ZT6QV2E"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ window.dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-1L3ZT6QV2E');
+  </script>
+    
+
+<!-- Scrolling Progress Bar -->
+<script type="text/javascript">
+  /*
+   * This JavaScript code has been adapted from the article 
+   * https://css-tricks.com/reading-position-indicator/ authored by Pankaj Parashar, 
+   * published on the website https://css-tricks.com on the 7th of May, 2014.
+   * Couple of changes were made to the original code to make it compatible 
+   * with the `al-foio` theme.
+   */
+  const progressBar = $("#progress");
+  /*
+   * We set up the bar after all elements are done loading.
+   * In some cases, if the images in the page are larger than the intended
+   * size they'll have on the page, they'll be resized via CSS to accomodate
+   * the desired size. This mistake, however, breaks the computations as the
+   * scroll size is computed as soon as the elements finish loading.
+   * To account for this, a minimal delay was introduced before computing the
+   * values.
+   */
+  window.onload = function () {
+    setTimeout(progressBarSetup, 50);
+  };
+  /*
+   * We set up the bar according to the browser.
+   * If the browser supports the progress element we use that.
+   * Otherwise, we resize the bar thru CSS styling
+   */
+  function progressBarSetup() {
+    if ("max" in document.createElement("progress")) {
+      initializeProgressElement();
+      $(document).on("scroll", function() {
+        progressBar.attr({ value: getCurrentScrollPosition() });
+      });
+      $(window).on("resize", initializeProgressElement);
+    } else {
+      resizeProgressBar();
+      $(document).on("scroll", resizeProgressBar);
+      $(window).on("resize", resizeProgressBar);
+    }
+  }
+  /*
+   * The vertical scroll position is the same as the number of pixels that
+   * are hidden from view above the scrollable area. Thus, a value > 0 is
+   * how much the user has scrolled from the top
+   */
+  function getCurrentScrollPosition() {
+    return $(window).scrollTop();
+  }
+
+  function initializeProgressElement() {
+    let navbarHeight = $("#navbar").outerHeight(true);
+    $("body").css({ "padding-top": navbarHeight });
+    $("progress-container").css({ "padding-top": navbarHeight });
+    progressBar.css({ top: navbarHeight });
+    progressBar.attr({
+      max: getDistanceToScroll(),
+      value: getCurrentScrollPosition(),
+    });
+  }
+  /*
+   * The offset between the html document height and the browser viewport
+   * height will be greater than zero if vertical scroll is possible.
+   * This is the distance the user can scroll
+   */
+  function getDistanceToScroll() {
+    return $(document).height() - $(window).height();
+  }
+
+  function resizeProgressBar() {
+    progressBar.css({ width: getWidthPercentage() + "%" });
+  }
+  // The scroll ratio equals the percentage to resize the bar
+  function getWidthPercentage() {
+    return (getCurrentScrollPosition() / getDistanceToScroll()) * 100;
+  }
+</script>
+
+  </body>
 </html>
