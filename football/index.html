@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MatchPlayer — Global Football Player Similarity</title>
   <script src="lib/plotly.min.js"></script>
-<script src="local-backend.js"></script>></script>
+  <!-- sql.js (SQLite compiled to WebAssembly): must load BEFORE local-backend.js -->
+  <script src="sql-wasm.js"></script>
+  <script src="local-backend.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -629,7 +631,11 @@
 
     async function loadMeta() {
       const res = await fetch("/api/meta");
+      if (!res.ok) throw new Error(`meta endpoint failed (HTTP ${res.status})`);
+      const ct = res.headers.get("content-type") || "";
+      if (!ct.includes("json")) throw new Error("meta endpoint did not return JSON — the local backend is not running");
       const meta = await res.json();
+      if (!Array.isArray(meta.leagues)) throw new Error("unexpected meta response");
       document.getElementById("metaPlayers").textContent = meta.total_players.toLocaleString();
       document.getElementById("metaLeagues").textContent = meta.leagues.length;
       state.allLeagues = meta.leagues;
@@ -1099,8 +1105,19 @@
     document.getElementById("topN").addEventListener("change", loadSimilar);
 
     (async () => {
-      await loadMeta();
-      await loadSimilar();
+      try {
+        await loadMeta();
+        if ((state.allLeagues || []).length === 0) {
+          const mp = window.__MP__;
+          const why = mp && mp.getDbError ? mp.getDbError() : "unknown";
+          showError(`No players loaded. ${why ? "Reason: " + why : ""}`);
+          return;
+        }
+        await loadSimilar();
+      } catch (err) {
+        console.error(err);
+        showError("Could not load the player database: " + err.message);
+      }
     })();
   </script>
 </body>

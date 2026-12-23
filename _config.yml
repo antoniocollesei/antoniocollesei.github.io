@@ -231,7 +231,7 @@ defaults:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
-  exclude: ["robots.txt"]
+  exclude: ["robots.txt", "football/**/*"]
   uglifier_args:
     harmony: true
 
