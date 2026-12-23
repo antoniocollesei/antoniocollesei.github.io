@@ -54,7 +54,7 @@
     ];
 
     const PHYSICAL_METRICS = [
-        "height", "weight", "age", "sofifa_height", "sofifa_weight",
+        "height", "weight", "sofifa_height", "sofifa_weight",
         "sofifa_pace", "sofifa_sprint_speed", "sofifa_acceleration",
         "sofifa_strength", "sofifa_stamina", "sofifa_jumping", "sofifa_agility", "sofifa_balance"
     ];
