@@ -155,24 +155,31 @@
     let COLS = new Set();
     let initPromise = null;
 
+    let dbError = null;
     async function initBackend() {
         if (initPromise) return initPromise;
         initPromise = (async () => {
-            const SQL = await initSqlJs({ locateFile: f => "data/" + f });
-            const resp = await fetch("data/players.db");
-            if (!resp.ok) throw new Error("Could not load database: " + resp.status);
-            const buf = new Uint8Array(await resp.arrayBuffer());
-            const db = new SQL.Database(buf);
-            const res = db.exec("SELECT * FROM players_current");
-            db.close();
-            if (!res.length) { ROWS = []; return; }
-            const { columns, values } = res[0];
-            COLS = new Set(columns);
-            ROWS = values.map(row => {
-                const o = {};
-                columns.forEach((c, i) => o[c] = row[i]);
-                return o;
-            });
+            try {
+                const SQL = await initSqlJs({ locateFile: f => "data/" + f });
+                const resp = await fetch("data/players.db");
+                if (!resp.ok) throw new Error("Could not load database: " + resp.status);
+                const buf = new Uint8Array(await resp.arrayBuffer());
+                const db = new SQL.Database(buf);
+                const res = db.exec("SELECT * FROM players_current");
+                db.close();
+                if (!res.length) { ROWS = []; return; }
+                const { columns, values } = res[0];
+                COLS = new Set(columns);
+                ROWS = values.map(row => {
+                    const o = {};
+                    columns.forEach((c, i) => o[c] = row[i]);
+                    return o;
+                });
+            } catch (e) {
+                dbError = e.message;
+                console.error(dbError);
+                throw e;
+            }
         })();
         return initPromise;
     }
