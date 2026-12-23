@@ -628,4 +628,11 @@
         }
         return nativeFetch ? nativeFetch(input, init) : Promise.reject(e);
     };
+
+    // Small debug hook so the UI can surface why the database failed to load.
+    window.__MP__ = {
+        getDbError: () => dbError,
+        getRowCount: () => ROWS.length,
+        isReady: () => Boolean(initPromise) && !dbError && ROWS.length > 0
+    };
 })();
