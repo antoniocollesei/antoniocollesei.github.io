@@ -1,11 +1,11 @@
 github_users:
   - antoniocollesei
   - VandinLab
-  #- aidaLabDEI
+  - bicciatolab
 
 github_repos:
   - VandinLab/ALLSTAR
-  - antoniocollesei/somatic-muts-pharma-response
-  - antoniocollesei/HER2-conversion-BRCAmet
-  - antoniocollesei/CMVAssembler
+  - bicciatolab/EDERA
+  - antoniocollesei/football-similarity
+  - antoniocollesei/TV-Launcher
   - antoniocollesei/nba-fairness-salary
