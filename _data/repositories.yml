@@ -6,6 +6,7 @@ github_users:
 github_repos:
   - VandinLab/ALLSTAR
   - bicciatolab/EDERA
+    - antoniocollesei/SHISMA
   - antoniocollesei/football-similarity
   - antoniocollesei/TV-Launcher
   - antoniocollesei/nba-fairness-salary
